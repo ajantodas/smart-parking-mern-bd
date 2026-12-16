@@ -70,8 +70,13 @@ io.on("connection", (socket) => {
 
 const PORT = process.env.PORT || 5000;
 
-connectDB().then(async () => {
-  await seedSlots();
-  setInterval(autoExpireBookings, 30 * 1000); // check every 30s
-  server.listen(PORT, () => console.log(`🚀 সার্ভার চলছে http://localhost:${PORT}`));
-});
+// Only start listening when run directly (node server.js), so tests can import `app`.
+if (require.main === module) {
+  connectDB().then(async () => {
+    await seedSlots();
+    setInterval(autoExpireBookings, 30 * 1000); // check every 30s
+    server.listen(PORT, () => console.log(`🚀 সার্ভার চলছে http://localhost:${PORT}`));
+  });
+}
+
+module.exports = { app, server, io, seedSlots, autoExpireBookings };
